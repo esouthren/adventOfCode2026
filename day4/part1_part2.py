@@ -30,7 +30,6 @@ def instructions(input):
         if node not in sequences:
             sequences.add(node) 
             if verifyNode(input, node):
-                print(f'found valid sequence {node}, returning')
                 return len(node)
             else:
                 # add to stack the current sequence plus the next letter? sort out wildcards?
@@ -65,11 +64,66 @@ assert instructions('o??v???y') == 5
 assert instructions('??bg?v??') == 4
 assert instructions('??b?????') == 1
 
+# Part 1
+
+# f = open('input.txt', 'r')
+# input = [line for line in f]
+# sum = 0
+# for i in input:
+#     sum += instructions(i.rstrip())
+
+# Part 2
 
 f = open('input.txt', 'r')
-input = [line for line in f]
-sum = 0
-for i in input:
-    sum += instructions(i.rstrip())
+input = ''.join([line.rstrip() for line in f])
+
+COLORS = ['r', 'o', 'y', 'g', 'b', 'v']
+
+def instructions2(input_str):
+    n = len(input_str)
+    
+    # Try lengths from 1 upwards
+    for length in range(1, n + 1):
+        print(length)
+        if can_form_valid_sequence(input_str, length):
+            return length
+
+def can_form_valid_sequence(input_str, length):
+    n = len(input_str)
+    # Build a template pattern of size `length` initialized to '?'
+    pattern = ['?'] * length
+    
+    # 1. Map every character in the input to its position in the repeating pattern
+    for i, char in enumerate(input_str):
+        p_idx = i % length
+        if char != '?':
+            if pattern[p_idx] != '?' and pattern[p_idx] != char:
+                return False  # Conflict: Two different colors claimed the same spot!
+            pattern[p_idx] = char
+            
+    # 2. Verify that the constructed pattern matches the entire input string
+    for i, char in enumerate(input_str):
+        if char != '?' and char != pattern[i % length]:
+            return False
+            
+    return True
+
+def get_allowed_colors_at_pos(input_str, pos, length):
+    valid_colors = set(COLORS)
+    
+    # Check every occurrence of this position in the repeating input string
+    i = pos
+    while i < len(input_str):
+        char = input_str[i]
+        if char != '?':
+            # If the input has a fixed color here, ONLY that color is allowed!
+            return {char}
+        i += length
+        
+    return COLORS
+
+
+assert instructions2('rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r') == 16
+sum = instructions2(input)
 
 print(f'total sum: {sum}')
